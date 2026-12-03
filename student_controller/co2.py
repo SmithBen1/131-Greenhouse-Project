@@ -36,10 +36,13 @@ def control_co2(readings, setpoints, dt, state) -> float:
     # rule. Keep each command in range before you return it:
     #   1. At the top of this file, add "from .helpers import _clamp".
     #   2. Return "_clamp(u, 0.0, 100.0)", where u is your command.
-
+    difference = readings.co2_ppm_primary - readings.co2_ppm_backup
         
-    if (readings.co2_ppm_primary > 800 and readings.co2_ppm_primary < 1000) and (readings.co2_ppm_backup > 800 and readings.co2_ppm_backup < 1000):
+    #if (readings.co2_ppm_primary > 800 and readings.co2_ppm_primary < 1000) and (readings.co2_ppm_backup > 800 and readings.co2_ppm_backup < 1000):
+    if abs(difference) <= 400:    
         if readings.co2_ppm_primary <= 800:
+            co2_valve = 100
+        elif readings.co2_ppm_primary <= 850:
             co2_valve = 50
         elif readings.co2_ppm_primary <= 900:
             co2_valve = 15
@@ -47,6 +50,8 @@ def control_co2(readings, setpoints, dt, state) -> float:
             co2_valve = 0
     else:
         if readings.co2_ppm_backup <= 800:
+            co2_valve = 100
+        elif readings.co2_ppm_backup <= 850:
             co2_valve = 50
         elif readings.co2_ppm_backup <= 900:
             co2_valve = 15
